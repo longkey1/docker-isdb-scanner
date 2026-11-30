@@ -1,8 +1,8 @@
 # docker-isdb-scanner
 
-ISDB デジタル放送チャンネルスキャン用の [ISDBScanner](https://github.com/tsukumijima/ISDBScanner) Docker イメージです。
+## 概要
 
-## 含まれるコンポーネント
+ISDB デジタル放送チャンネルスキャン用の [ISDBScanner](https://github.com/tsukumijima/ISDBScanner) Docker イメージです。
 
 | コンポーネント | 手動リリース時の固定バージョン | 説明 |
 |--------------|----------|------|
@@ -11,34 +11,15 @@ ISDB デジタル放送チャンネルスキャン用の [ISDBScanner](https://g
 
 ## イメージ
 
-GitHub Container Registry で公開しています:
+GHCR で `linux/amd64` と `linux/arm64` 向けに公開しています。
 
+```sh
+docker pull ghcr.io/longkey1/isdb-scanner:latest
 ```
-ghcr.io/longkey1/isdb-scanner:latest
-ghcr.io/longkey1/isdb-scanner:<isdb-scanner-version>-latest
-ghcr.io/longkey1/isdb-scanner:<tag>
-```
-
-`<tag>` は定期公開では依存バージョンの組み合わせ（例 `1.3.3-recisdb-1.3.2`）、GitHub Release からの公開ではリリースタグ（例 `1.3.3-1`）です。
-
-対応プラットフォーム: `linux/amd64`, `linux/arm64`
-
-## バージョン管理
-
-毎週日曜 00:00 JST に、ISDBScanner と recisdb-rs の安定版リリース履歴を確認します。ISDBScanner `1.3.3` と recisdb-rs `1.3.2` の組み合わせを起点に、両アーキテクチャ向けの配布ファイルが揃ったリリースを公開日時順にたどり、未公開の組み合わせを GHCR に追加します。公開済みの組み合わせタグは再ビルドの対象外です。
-
-補完が完了すると、`latest` と最新の ISDBScanner バージョンの `<isdb-scanner-version>-latest` を更新します。Actions タブから手動でも同じ処理を実行できます。
-
-GitHub Release から公開するときは、リポジトリルートのファイルで指定したバージョンを使います。
-
-| ファイル | 対象 |
-|---------|------|
-| `.isdb-scanner-version` | ISDBScanner のリリースバージョン |
-| `.recisdb-rs-version` | recisdb-rs のリリースバージョン |
 
 ## 使い方
 
-デバイスファイルや出力ディレクトリを必要に応じてマウントしてください:
+デバイスファイルや出力ディレクトリを必要に応じてマウントしてください。
 
 ```yaml
 services:
@@ -53,7 +34,24 @@ services:
       - LOCAL_GID=1000
 ```
 
-## ビルド
+## タグと更新
+
+- `latest` は最新の公開イメージです。
+- `<isdb-scanner-version>-latest` はその ISDBScanner 版向けの最新イメージです。
+- `1.3.3-recisdb-1.3.2` のようなタグで、アプリと依存の組み合わせを指定できます。
+
+毎週日曜 00:00 JST に、ISDBScanner と recisdb-rs の安定版リリース履歴を確認します。ISDBScanner `1.3.3` と recisdb-rs `1.3.2` の組み合わせを起点に、両アーキテクチャ向けの配布ファイルが揃ったリリースを公開日時順にたどり、未公開の組み合わせを GHCR に追加します。公開済みの組み合わせタグは再ビルドの対象外です。
+
+補完が完了すると、`latest` と最新の ISDBScanner バージョンの `<isdb-scanner-version>-latest` を更新します。Actions タブから手動でも同じ処理を実行できます。
+
+## 手動リリース
+
+GitHub Release から公開するときは、リポジトリルートのファイルで指定したバージョンを使います。
+
+| ファイル | 対象 |
+|---------|------|
+| `.isdb-scanner-version` | ISDBScanner のリリースバージョン |
+| `.recisdb-rs-version` | recisdb-rs のリリースバージョン |
 
 GitHub Release の公開をトリガーに、GitHub Actions がイメージをビルドして GHCR へ公開します。
 

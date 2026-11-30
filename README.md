@@ -69,3 +69,13 @@ make release dryrun=false
 make re-release dryrun=false           # 最新タグを再リリース
 make re-release tag=1.3.3-1 dryrun=false  # 指定タグを再リリース
 ```
+
+## ローカルビルド
+
+Debian のベースイメージは `.base-image` で指定します。
+
+```sh
+docker build --build-arg BASE_IMAGE="$(cat .base-image)" \
+  --build-arg ISDB_SCANNER_VERSION="$(cat .isdb-scanner-version)" \
+  --build-arg RECISDB_RS_VERSION="$(cat .recisdb-rs-version)" -t isdb-scanner .
+```

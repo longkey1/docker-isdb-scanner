@@ -1,4 +1,8 @@
-FROM debian:trixie
+# check=skip=InvalidDefaultArgInFrom
+
+# BASE_IMAGE is required and comes from .base-image.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
 
 # Fix frontend not set error
 ARG DEBIAN_FRONTEND=noninteractive

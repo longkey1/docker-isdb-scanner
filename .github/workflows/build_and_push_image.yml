@@ -24,13 +24,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Read base image
-        id: base
-        run: |
-          image=$(sed -n 's/^FROM //p' .base-image/Dockerfile)
-          test -n "$image"
-          printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
-
       - name: Read pinned release versions
         if: github.event_name == 'release'
         id: versions
@@ -76,7 +69,6 @@ jobs:
           push: true
           tags: ${{ steps.versions.outputs.tags }}
           build-args: |
-            BASE_IMAGE=${{ steps.base.outputs.image }}
             ISDB_SCANNER_VERSION=${{ steps.versions.outputs.scanner }}
             RECISDB_RS_VERSION=${{ steps.versions.outputs.recisdb }}
 
@@ -84,7 +76,6 @@ jobs:
         if: github.event_name != 'release'
         shell: bash
         env:
-          BASE_IMAGE: ${{ steps.base.outputs.image }}
           GH_TOKEN: ${{ github.token }}
           IMAGE: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
         run: |
@@ -110,7 +101,6 @@ jobs:
             fi
             if (( ${#build_options[@]} )); then
               docker buildx build --platform linux/amd64,linux/arm64 --pull --push "${build_options[@]}" \
-                --build-arg "BASE_IMAGE=$BASE_IMAGE" \
                 --build-arg "ISDB_SCANNER_VERSION=$scanner" --build-arg "RECISDB_RS_VERSION=$recisdb" .
             fi
           done < "$RUNNER_TEMP/versions"

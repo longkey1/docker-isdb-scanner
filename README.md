@@ -4,10 +4,10 @@
 
 ISDB デジタル放送チャンネルスキャン用の [ISDBScanner](https://github.com/tsukumijima/ISDBScanner) Docker イメージです。
 
-| コンポーネント | 手動リリース時の固定バージョン | 説明 |
-|--------------|----------|------|
-| [ISDBScanner](https://github.com/tsukumijima/ISDBScanner) | 1.3.3 | ISDB デジタル放送チャンネルスキャナー |
-| [recisdb-rs](https://github.com/kazuki0824/recisdb-rs) | 1.3.2 | B-CAS カードリーダー / TS ストリームデコーダー |
+| コンポーネント | 説明 |
+|--------------|------|
+| [ISDBScanner](https://github.com/tsukumijima/ISDBScanner) | ISDB デジタル放送チャンネルスキャナー |
+| [recisdb-rs](https://github.com/kazuki0824/recisdb-rs) | B-CAS カードリーダー / TS ストリームデコーダー |
 
 ## イメージ
 
@@ -44,6 +44,9 @@ services:
 
 補完が済むと、アプリの版に変更がない場合も最新のベースイメージと Debian パッケージで再ビルドし、`latest` と最新の ISDBScanner バージョンの `<isdb-scanner-version>-latest` を更新します。Actions タブから手動でも同じ処理を実行できます。
 
+現在の版は[公開タグ](https://github.com/users/longkey1/packages/container/package/isdb-scanner)、更新結果は[実行履歴](https://github.com/longkey1/docker-isdb-scanner/actions/workflows/build_and_push_image.yml)で確認できます。
+
+
 ## 手動リリース
 
 GitHub Release から公開するときは、リポジトリルートのファイルで指定したバージョンを使います。
@@ -70,12 +73,14 @@ make re-release dryrun=false           # 最新タグを再リリース
 make re-release tag=1.3.3-1 dryrun=false  # 指定タグを再リリース
 ```
 
+Debian のメジャー更新は Dependabot が PR を作り、amd64・arm64 のビルドと動作確認が成功するとマージされます。
+
 ## ローカルビルド
 
-Debian のベースイメージは `.base-image` で指定します。
+Debian のベースイメージは `.base-image/Dockerfile` で指定します。
 
 ```sh
-docker build --build-arg BASE_IMAGE="$(cat .base-image)" \
+docker build --build-arg BASE_IMAGE="$(sed -n 's/^FROM //p' .base-image/Dockerfile)" \
   --build-arg ISDB_SCANNER_VERSION="$(cat .isdb-scanner-version)" \
   --build-arg RECISDB_RS_VERSION="$(cat .recisdb-rs-version)" -t isdb-scanner .
 ```

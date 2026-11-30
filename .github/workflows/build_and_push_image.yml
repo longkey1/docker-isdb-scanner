@@ -24,6 +24,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Read base image
+        id: base
+        run: |
+          image=$(cat .base-image)
+          test -n "$image"
+          printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
+
       - name: Read pinned release versions
         if: github.event_name == 'release'
         id: versions
@@ -65,9 +72,11 @@ jobs:
         with:
           context: .
           platforms: linux/amd64,linux/arm64
+          pull: true
           push: true
           tags: ${{ steps.versions.outputs.tags }}
           build-args: |
+            BASE_IMAGE=${{ steps.base.outputs.image }}
             ISDB_SCANNER_VERSION=${{ steps.versions.outputs.scanner }}
             RECISDB_RS_VERSION=${{ steps.versions.outputs.recisdb }}
 
@@ -75,6 +84,7 @@ jobs:
         if: github.event_name != 'release'
         shell: bash
         env:
+          BASE_IMAGE: ${{ steps.base.outputs.image }}
           GH_TOKEN: ${{ github.token }}
           IMAGE: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
         run: |
@@ -83,20 +93,24 @@ jobs:
           python3 .github/scripts/upstream-versions.py \
             "$RUNNER_TEMP/scanner-releases.json" "$RUNNER_TEMP/recisdb-releases.json" > "$RUNNER_TEMP/versions"
 
+          read -r latest_scanner latest_recisdb < <(tail -n 1 "$RUNNER_TEMP/versions")
           while read -r scanner recisdb; do
             image_tag="$IMAGE:$scanner-recisdb-$recisdb"
+            build_options=()
             if lookup=$(docker buildx imagetools inspect "$image_tag" 2>&1); then
               echo "$image_tag already exists"
-              continue
-            fi
-            if ! grep -Eiq 'manifest unknown|: not found$' <<< "$lookup"; then
+            elif grep -Eiq 'manifest unknown|: not found$' <<< "$lookup"; then
+              build_options+=(--tag "$image_tag")
+            else
               printf '%s\n' "$lookup" >&2
               exit 1
             fi
-            docker buildx build --platform linux/amd64,linux/arm64 --push --tag "$image_tag" \
-              --build-arg "ISDB_SCANNER_VERSION=$scanner" --build-arg "RECISDB_RS_VERSION=$recisdb" .
+            if [[ "$scanner" == "$latest_scanner" && "$recisdb" == "$latest_recisdb" ]]; then
+              build_options+=(--no-cache --tag "$IMAGE:$scanner-latest" --tag "$IMAGE:latest")
+            fi
+            if (( ${#build_options[@]} )); then
+              docker buildx build --platform linux/amd64,linux/arm64 --pull --push "${build_options[@]}" \
+                --build-arg "BASE_IMAGE=$BASE_IMAGE" \
+                --build-arg "ISDB_SCANNER_VERSION=$scanner" --build-arg "RECISDB_RS_VERSION=$recisdb" .
+            fi
           done < "$RUNNER_TEMP/versions"
-
-          read -r scanner recisdb < <(tail -n 1 "$RUNNER_TEMP/versions")
-          docker buildx imagetools create --tag "$IMAGE:latest" --tag "$IMAGE:$scanner-latest" \
-            "$IMAGE:$scanner-recisdb-$recisdb"

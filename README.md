@@ -42,7 +42,7 @@ services:
 
 週に1回程度、ISDBScanner と recisdb-rs の安定版リリース履歴を確認します。ISDBScanner `1.3.3` と recisdb-rs `1.3.2` の組み合わせを起点に、両アーキテクチャ向けの配布ファイルが揃ったリリースを公開日時順にたどり、未公開の組み合わせを GHCR に追加します。公開済みの組み合わせタグは再ビルドの対象外です。
 
-補完が完了すると、`latest` と最新の ISDBScanner バージョンの `<isdb-scanner-version>-latest` を更新します。Actions タブから手動でも同じ処理を実行できます。
+補完が済むと、アプリの版に変更がない場合も最新のベースイメージと Debian パッケージで再ビルドし、`latest` と最新の ISDBScanner バージョンの `<isdb-scanner-version>-latest` を更新します。Actions タブから手動でも同じ処理を実行できます。
 
 ## 手動リリース
 
@@ -68,4 +68,14 @@ make release dryrun=false
 ```bash
 make re-release dryrun=false           # 最新タグを再リリース
 make re-release tag=1.3.3-1 dryrun=false  # 指定タグを再リリース
+```
+
+## ローカルビルド
+
+Debian のベースイメージは `.base-image` で指定します。
+
+```sh
+docker build --build-arg BASE_IMAGE="$(cat .base-image)" \
+  --build-arg ISDB_SCANNER_VERSION="$(cat .isdb-scanner-version)" \
+  --build-arg RECISDB_RS_VERSION="$(cat .recisdb-rs-version)" -t isdb-scanner .
 ```

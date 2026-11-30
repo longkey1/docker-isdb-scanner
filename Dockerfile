@@ -1,10 +1,14 @@
-FROM debian:trixie
+# check=skip=InvalidDefaultArgInFrom
+
+# BASE_IMAGE is required and comes from .base-image.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
 
 # Fix frontend not set error
 ARG DEBIAN_FRONTEND=noninteractive
 
 # Update apt packages
-RUN apt-get -y update
+RUN apt-get update && apt-get upgrade -y
 
 # Install gosu
 RUN apt-get -y install gosu

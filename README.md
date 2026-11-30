@@ -7,7 +7,7 @@ ISDB デジタル放送チャンネルスキャン用の [ISDBScanner](https://g
 | コンポーネント | バージョン | 説明 |
 |--------------|----------|------|
 | [ISDBScanner](https://github.com/tsukumijima/ISDBScanner) | 1.3.3 | ISDB デジタル放送チャンネルスキャナー |
-| [recisdb-rs](https://github.com/kazuki0824/recisdb-rs) | 1.2.4 | B-CAS カードリーダー / TS ストリームデコーダー |
+| [recisdb-rs](https://github.com/kazuki0824/recisdb-rs) | 1.3.2 | B-CAS カードリーダー / TS ストリームデコーダー |
 
 ## イメージ
 

@@ -4,7 +4,7 @@ FROM debian:trixie
 ARG DEBIAN_FRONTEND=noninteractive
 
 # Update apt packages
-RUN apt-get -y update
+RUN apt-get update && apt-get upgrade -y
 
 # Install gosu
 RUN apt-get -y install gosu

@@ -4,7 +4,7 @@ ISDB デジタル放送チャンネルスキャン用の [ISDBScanner](https://g
 
 ## 含まれるコンポーネント
 
-| コンポーネント | バージョン | 説明 |
+| コンポーネント | 手動リリース時の固定バージョン | 説明 |
 |--------------|----------|------|
 | [ISDBScanner](https://github.com/tsukumijima/ISDBScanner) | 1.3.3 | ISDB デジタル放送チャンネルスキャナー |
 | [recisdb-rs](https://github.com/kazuki0824/recisdb-rs) | 1.3.2 | B-CAS カードリーダー / TS ストリームデコーダー |
@@ -19,13 +19,15 @@ ghcr.io/longkey1/isdb-scanner:<isdb-scanner-version>-latest
 ghcr.io/longkey1/isdb-scanner:<tag>
 ```
 
-`<tag>` はリリースタグ（例: `1.3.3-1`）です。
+`<tag>` は定期公開では依存バージョンの組み合わせ（例 `1.3.3-recisdb-1.3.2`）、GitHub Release からの公開ではリリースタグ（例 `1.3.3-1`）です。
 
 対応プラットフォーム: `linux/amd64`, `linux/arm64`
 
 ## バージョン管理
 
-各コンポーネントのバージョンはリポジトリルートのバージョンファイルで管理しています:
+毎週日曜 00:00 JST に、ISDBScanner と recisdb-rs の最新安定版を取得します。両アーキテクチャ向けの配布ファイルが揃っていればイメージを再ビルドし、GHCR に公開します。Actions タブから手動でも同じ処理を実行できます。
+
+GitHub Release から公開するときは、リポジトリルートのファイルで指定したバージョンを使います。
 
 | ファイル | 対象 |
 |---------|------|
@@ -51,7 +53,7 @@ services:
 
 ## ビルド
 
-`*.*.*-*` パターンのタグプッシュをトリガーに、GitHub Actions で自動的にビルドして GHCR へ公開します。
+GitHub Release の公開をトリガーに、GitHub Actions がイメージをビルドして GHCR へ公開します。
 
 タグのフォーマット: `<isdb-scanner-version>-<build-number>`（例: `1.3.3-1`）
 
